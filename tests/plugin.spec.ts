@@ -91,7 +91,7 @@ async function request(ctx: Context, probe: Probe, config: LlmCallConfig): Promi
   )
   return probe.injected
     .slice(before)
-    .filter(message => message.source.kind === 'plugin' && message.source.plugin === name)
+    .filter(message => message.source.kind === name)
 }
 
 /** The model text of one notice. */
@@ -264,7 +264,7 @@ describe('announcement frequency', () => {
       { turn: 1, step: 1, signal: SIGNAL },
       () => Promise.resolve(config),
     )
-    const secondNotices = second.injected.filter(message => message.source.kind === 'plugin')
+    const secondNotices = second.injected.filter(message => message.source.kind === name)
     expect(secondNotices).toHaveLength(1)
     await ctx.fiber.dispose()
   })

@@ -13,8 +13,16 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { boundContextSummary, createUserMessage, type UserMessage } from '@deepseek-ai/dsh-llm'
+import { boundContextSummary, createUserMessage, type ContextFormed, type UserMessage } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    /** Peak-window advisory attribution; readers preserve the notice without this producer.
+     * @persistenceAttribution
+     */
+    'deepseek-peak-warning': { kind: 'deepseek-peak-warning' } & ContextFormed
+  }
+}
 import {
   announcementKey,
   classifyPeakState,
@@ -187,8 +195,7 @@ function buildNotice(state: PeakState, multiplier: number): UserMessage | undefi
     return createUserMessage({
       content: [{ type: 'text', text: peakNotice(state, multiplier) }],
       source: {
-        kind: 'plugin',
-        plugin: name,
+        kind: name,
         form: 'notice',
         summary: boundContextSummary(`DeepSeek peak pricing active until ${localTime(state.window.endMs)}`),
       },
@@ -198,8 +205,7 @@ function buildNotice(state: PeakState, multiplier: number): UserMessage | undefi
     return createUserMessage({
       content: [{ type: 'text', text: approachingNotice(state, multiplier) }],
       source: {
-        kind: 'plugin',
-        plugin: name,
+        kind: name,
         form: 'notice',
         summary: boundContextSummary(`DeepSeek peak pricing starts in ~${minutesUntil(state.leadMs)} min`),
       },

@@ -105,7 +105,7 @@ To follow a different model family, replace `modelPrefixes` — for example `["d
 
 ### Where the notice goes
 
-The notice is a `createUserMessage` with source `{ kind: 'plugin', plugin: 'deepseek-peak-warning', form: 'notice', summary }`. It becomes a durable `user/message` in the session log, attributed to this plugin, rendered by the existing Chat body for `notice`-form context, and reconstructed from the log on replay with no new session event. The `summary` is bounded by `boundContextSummary` to the 120-character collapsed-row limit.
+The notice is a `createUserMessage` with source `{ kind: 'deepseek-peak-warning', form: 'notice', summary }`. It becomes a durable `user/message` in the session log, attributed to this plugin, rendered by the existing Chat body for `notice`-form context, and reconstructed from the log on replay with no new session event. The `summary` is bounded by `boundContextSummary` to the 120-character collapsed-row limit.
 
 ### Source map
 
