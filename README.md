@@ -25,6 +25,8 @@ dsh --profile web --dump-config   # shows a "# == dsh-deepseek-peak-warning" lay
 
 The repository commits its built `lib/index.js`, so this install needs no build step and no `allowBuilds` entry — pnpm fetches a package that is already runnable. An unpinned reference follows `main`; a later `add` of a newer commit updates it.
 
+This version targets dsh `0.2.0-rc.2`: its DSH peers are `^0.2.0-rc.2`, so a profile running dsh 0.1.x refuses to mount it. Use the `v0.1.0` pins below on those runtimes.
+
 Two alternatives pin what you get:
 
 ```sh
