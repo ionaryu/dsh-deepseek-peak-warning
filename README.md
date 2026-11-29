@@ -16,20 +16,23 @@ DeepSeek bills API usage at peak and off-peak rates that differ by a factor of t
 <a id="use-this-package"></a>
 ## Use this package
 
-Install it from the repository into a profile, then restart the harness:
+Install the published package into a profile, then restart the harness:
 
 ```sh
-dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning
+dsh plugin --profile web add dsh-deepseek-peak-warning
 dsh --profile web --dump-config   # shows a "# == dsh-deepseek-peak-warning" layer
 ```
 
-The repository commits its built `lib/index.js`, so this install needs no build step and no `allowBuilds` entry — pnpm fetches a package that is already runnable. An unpinned reference follows `main`; a later `add` of a newer commit updates it.
+The package ships its built `lib/index.js`, so the install needs no build step and no `allowBuilds` entry — pnpm fetches a package that is already runnable. npm publishes it from CI with a provenance attestation.
 
 This version targets dsh `0.2.0-rc.2`: its DSH peers are `^0.2.0-rc.2`, so a profile running dsh 0.1.x refuses to mount it. Use the `v0.1.0` pins below on those runtimes.
 
-Two alternatives pin what you get:
+To follow `main`, or to pin a release tag:
 
 ```sh
+# The current main branch.
+dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning
+
 # A release tag.
 dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning#v0.1.0
 
@@ -37,7 +40,11 @@ dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning#v0.1.0
 dsh plugin --profile web add https://github.com/ionaryu/dsh-deepseek-peak-warning/releases/download/v0.1.0/dsh-deepseek-peak-warning-0.1.0.tgz
 ```
 
-To install from a local checkout instead — the path used during development — replace the reference with `file:/absolute/path/to/deepseek-peak-warning`.
+For development against a checkout, install that directory instead of the package name:
+
+```sh
+dsh plugin --profile web add file:<path-to-checkout>
+```
 
 A host row is applied once at boot, so the notice starts with the next launch. Working on the plugin itself means rebuilding after an edit: `pnpm install && pnpm run check`.
 
