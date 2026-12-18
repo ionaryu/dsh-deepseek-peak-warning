@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
 import type { LlmCallConfig, UserMessage } from '@deepseek-ai/dsh-llm'
-import { apply, Config, name, type Config as PluginConfig } from '../src/index.ts'
+import { apply, Config, name } from '../src/index.ts'
 
 const SIGNAL = new AbortController().signal
 
@@ -44,6 +44,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** Row config as a profile writes it: the schema turns each field into a volatile ref. */
+interface PluginInput {
+  modelPrefixes?: string[]
+  peakWeekdays?: number[]
+  peakWindows?: number[][]
+  leadMinutes?: number
+  peakMultiplier?: number
+}
+
 /** ISO weekday of an instant, read from the date rather than assumed. */
 function isoWeekdayOf(atMs: number): number {
   const day = new Date(atMs).getUTCDay()
@@ -72,7 +81,7 @@ function createProbe(): Probe {
 }
 
 /** Mount the plugin the way the loader does, so schema defaults and validation both apply. */
-async function mount(overrides: PluginConfig = {}): Promise<{ ctx: Context; probe: Probe }> {
+async function mount(overrides: PluginInput = {}): Promise<{ ctx: Context; probe: Probe }> {
   const ctx = new Context()
   await ctx.plugin(plugin, overrides as never)
   return { ctx, probe: createProbe() }
@@ -333,8 +342,8 @@ describe('plugin identity', () => {
   })
 
   it('defaults the model gate to DeepSeek ids', () => {
-    expect(Config({}).modelPrefixes).toEqual(['deepseek-'])
-    expect(Config({}).leadMinutes).toBe(30)
-    expect(Config({}).peakWindows).toEqual([[60, 240], [360, 600]])
+    expect(Config({}).modelPrefixes.get()).toEqual(['deepseek-'])
+    expect(Config({}).leadMinutes.get()).toBe(30)
+    expect(Config({}).peakWindows.get()).toEqual([[60, 240], [360, 600]])
   })
 })

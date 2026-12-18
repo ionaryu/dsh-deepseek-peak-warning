@@ -11,7 +11,7 @@
  * @module deepseek-peak-warning
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context, Volatile } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { boundContextSummary, createUserMessage, type ContextFormed, type UserMessage } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
@@ -39,6 +39,10 @@ const MINUTES_PER_DAY = 24 * 60
  * Plugin configuration. The schedule and route ids vary by deployment, so each
  * is a validated config field; the defaults are DeepSeek's published schedule.
  * Misconfiguration fails loud at load rather than silently never firing.
+ *
+ * Every field is `.volatile()` so the plugin's Client half receives the same
+ * values through the synced plugin configuration and can show the pricing
+ * state on screen without its own copy of the schedule.
  */
 export interface Config {
   /**
@@ -46,30 +50,30 @@ export interface Config {
    * resolved model decides, so the same model warns whether it is served by the
    * native DeepSeek adapter or by a gateway. An empty list matches every model.
    */
-  modelPrefixes?: string[]
+  modelPrefixes: Volatile<string[]>
   /** ISO weekday numbers (1 = Monday … 7 = Sunday) that carry peak windows. */
-  peakWeekdays?: number[]
+  peakWeekdays: Volatile<number[]>
   /**
    * Peak windows as `[startMinute, endMinute)` pairs of minutes since UTC
    * midnight. Defaults to DeepSeek's two daily windows. A pair is required:
    * `resolveSchedule` rejects any other length at load.
    */
-  peakWindows?: number[][]
+  peakWindows: Volatile<number[][]>
   /**
    * Minutes before a peak window opens at which the advance warning starts
    * (default 30). `0` disables it and announces only an already-open window.
    */
-  leadMinutes?: number
+  leadMinutes: Volatile<number>
   /** Price factor during peak hours, quoted in the notice (default 2). */
-  peakMultiplier?: number
+  peakMultiplier: Volatile<number>
 }
 
-export const Config: z<Config> = z.object({
-  modelPrefixes: z.array(z.string()).default(['deepseek-']),
-  peakWeekdays: z.array(z.number()).default([1, 2, 3, 4, 5]),
-  peakWindows: z.array(z.array(z.number())).default([[60, 240], [360, 600]]),
-  leadMinutes: z.number().default(30),
-  peakMultiplier: z.number().default(2),
+export const Config = z.object({
+  modelPrefixes: z.array(z.string()).default(['deepseek-']).volatile(),
+  peakWeekdays: z.array(z.number()).default([1, 2, 3, 4, 5]).volatile(),
+  peakWindows: z.array(z.array(z.number())).default([[60, 240], [360, 600]]).volatile(),
+  leadMinutes: z.number().default(30).volatile(),
+  peakMultiplier: z.number().default(2).volatile(),
 })
 
 /**
@@ -81,7 +85,7 @@ export const Config: z<Config> = z.object({
  * @throws when a weekday, window bound, lead, or multiplier is out of range.
  */
 function resolveSchedule(config: Config): { schedule: PeakSchedule; leadMs: number } {
-  const weekdays = config.peakWeekdays as number[]
+  const weekdays = config.peakWeekdays.get()
   if (weekdays.length === 0) {
     throw new Error('deepseek-peak-warning: peakWeekdays must list at least one ISO weekday')
   }
@@ -90,7 +94,7 @@ function resolveSchedule(config: Config): { schedule: PeakSchedule; leadMs: numb
       throw new Error(`deepseek-peak-warning: peakWeekdays entries must be ISO weekday numbers 1-7, got ${weekday}`)
     }
   }
-  const rawWindows = config.peakWindows as number[][]
+  const rawWindows = config.peakWindows.get()
   if (rawWindows.length === 0) {
     throw new Error('deepseek-peak-warning: peakWindows must list at least one window')
   }
@@ -109,11 +113,11 @@ function resolveSchedule(config: Config): { schedule: PeakSchedule; leadMs: numb
     }
     return { startMinute: start, endMinute: end }
   })
-  const leadMinutes = config.leadMinutes as number
+  const leadMinutes = config.leadMinutes.get()
   if (!Number.isFinite(leadMinutes) || leadMinutes < 0) {
     throw new Error(`deepseek-peak-warning: leadMinutes must be a finite value >= 0, got ${leadMinutes}`)
   }
-  const multiplier = config.peakMultiplier as number
+  const multiplier = config.peakMultiplier.get()
   if (!Number.isFinite(multiplier) || multiplier < 1) {
     throw new Error(`deepseek-peak-warning: peakMultiplier must be a finite value >= 1, got ${multiplier}`)
   }
@@ -221,8 +225,8 @@ function buildNotice(state: PeakState, multiplier: number): UserMessage | undefi
  */
 export function apply(ctx: Context, config: Config): void {
   const { schedule, leadMs } = resolveSchedule(config)
-  const prefixes = (config.modelPrefixes as string[]).filter(prefix => prefix.length > 0)
-  const multiplier = config.peakMultiplier as number
+  const prefixes = config.modelPrefixes.get().filter(prefix => prefix.length > 0)
+  const multiplier = config.peakMultiplier.get()
 
   /** Whether a resolved model id is one this plugin warns about. */
   const tracked = (model: string): boolean =>

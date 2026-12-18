@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek peak warning",
+    "description": "Shows DeepSeek peak and off-peak pricing status as a compact status line under the composer in the Web UI, and injects a pricing notice into conversations that route to a DeepSeek model when a peak window opens or is about to open."
+  }
+}

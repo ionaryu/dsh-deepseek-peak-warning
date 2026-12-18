@@ -2,7 +2,7 @@
 
 ## Summary
 
-DeepSeek bills API usage at peak and off-peak rates that differ by a factor of two, on a schedule published in UTC, and resellers of DeepSeek models pass that schedule through. This plugin puts the fact where the work happens: when the model a session actually routes to is a DeepSeek model and a peak window is open or about to open, it injects one advisory notice naming the window and the multiplier. Non-DeepSeek models never see it, and each window is announced once, so a long session does not accumulate warnings.
+DeepSeek bills API usage at peak and off-peak rates that differ by a factor of two, on a schedule published in UTC, and resellers of DeepSeek models pass that schedule through. This plugin puts the fact where the work happens: when the model a session actually routes to is a DeepSeek model and a peak window is open or about to open, it injects one advisory notice naming the window and the multiplier. Non-DeepSeek models never see it, and each window is announced once, so a long session does not accumulate warnings. In the Web UI a compact status line under the composer always shows the current pricing state (peak, about to start, or off-peak), so the warning is visible on screen without waiting for a request to be sent.
 
 ## Table of Contents
 
@@ -70,6 +70,16 @@ Peak hours are **01:00-04:00 and 06:00-10:00 UTC, Monday through Friday**; every
 
 The windows are stated in UTC and do not follow any zone's daylight saving, so a local-time reading of them shifts with your offset. The notice prints the local and the UTC time for that reason.
 
+### On-screen status
+
+The plugin's Client half adds one status line to the composer dock, below the composer card, for a session whose model matches `modelPrefixes` (a fresh session with no recorded model shows it too):
+
+- **Peak** — "Peak ends in 1h 20m" in the warning color: the time left until the window closes.
+- **Approaching** — "Peak starts in 30m" in the warning color: the time left until the window opens.
+- **Off-peak** — "Peak starts in 4h 30m" in a quiet color: the time left until the next window opens.
+
+The line ticks every 15 seconds and is computed in the browser from the same Host row config (the Host fields are `.volatile()`, so their values reach the Client face). Unlike the injected notice it does not wait for a request to resolve, and it never adds anything to the conversation or to the model's context. Hover the line for the full window bounds, in local time and UTC.
+
 ### Configuration
 
 ```yaml
@@ -123,6 +133,7 @@ The notice is a `createUserMessage` with source `{ kind: 'deepseek-peak-warning'
 | [`src/windows.ts`](src/windows.ts) | Pure UTC window math: containment, next window, classification, announcement key |
 | [`src/index.ts`](src/index.ts) | Config schema, fail-loud validation, model gate, notice construction and injection |
 | [`build.mjs`](build.mjs) | esbuild entry-point build; `@deepseek-ai/*` imports stay external |
+| [`client.js`](client.js) | Browser half: the on-screen status line, its locale dictionaries, and the mirrored UTC window math |
 
 </details>
 
