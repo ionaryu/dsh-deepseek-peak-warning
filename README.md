@@ -25,7 +25,7 @@ dsh --profile web --dump-config   # shows a "# == dsh-deepseek-peak-warning" lay
 
 The package ships its built `lib/index.js`, so the install needs no build step and no `allowBuilds` entry — pnpm fetches a package that is already runnable. npm publishes it from CI with a provenance attestation.
 
-This version targets dsh `0.4.0-alpha.1`: its `engines.dsh` range is `^0.4.0-alpha.1`, so a profile running dsh 0.3.x or older refuses to mount it. Use the `v0.1.5` pins below on those runtimes.
+This version supports dsh `0.3.0-rc.1` through the `0.4.x` line: its `engines.dsh` range is `^0.3.0-rc.1 || ^0.4.0-alpha.1`. It is tested against both `0.3.0-rc.1` and `0.4.0-alpha.1`; a profile running dsh 0.2.x refuses to mount it. Use the `v0.1.3` pins below on those older runtimes.
 
 To follow `main`, or to pin a release tag:
 
@@ -34,10 +34,10 @@ To follow `main`, or to pin a release tag:
 dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning
 
 # A release tag.
-dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning#v0.1.5
+dsh plugin --profile web add github:ionaryu/dsh-deepseek-peak-warning#v0.1.3
 
 # The packed artifact attached to that release, which needs no git fetch.
-dsh plugin --profile web add https://github.com/ionaryu/dsh-deepseek-peak-warning/releases/download/v0.1.5/dsh-deepseek-peak-warning-0.1.5.tgz
+dsh plugin --profile web add https://github.com/ionaryu/dsh-deepseek-peak-warning/releases/download/v0.1.3/dsh-deepseek-peak-warning-0.1.3.tgz
 ```
 
 For development against a checkout, install that directory instead of the package name:
